@@ -645,4 +645,28 @@ window.clearChatOnly = () => {
     localStorage.setItem(WISDOM_STORAGE, JSON.stringify([...CORE_LETTERS, ...existing]));
   }
 })();
+  /* =====================================================================
+  [NKPST] FREEDOM — LIGHTNING TURBO RESPONSE (FAST MODEL + INSTANT PULSE)
+===================================================================== */
+(() => {
+  /* 1. 느린 자동 라우터 대신 가장 빠른 무료 고속 모델로 직통 연결 */
+  if (typeof MODEL_MAP !== "undefined") {
+    MODEL_MAP.gemini = "deepseek/deepseek-v4.1-flash:free";
+  }
+  if (getEl("orStatus")) {
+    getEl("orStatus").textContent = "Connected: Lightning Fast 0원 고속 엔진";
+  }
+
+  /* 2. SEND 클릭 즉시 '⚡ 이시원 팀장 응답 수신 중...' 표시등 점등 -> 체감 대기 0초 */
+  const origSend = window.sendNkpstChat;
+  if (typeof origSend === "function" && !origSend._turboLinked) {
+    window.sendNkpstChat = async function() {
+      const btn = document.querySelector(".chat-send");
+      if (btn) btn.textContent = "⚡...";
+      try { await origSend.apply(this, arguments); }
+      finally { if (btn) btn.textContent = "SEND"; }
+    };
+    window.sendNkpstChat._turboLinked = true;
+  }
+})();
 </script>
