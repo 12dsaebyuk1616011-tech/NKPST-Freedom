@@ -646,18 +646,12 @@ window.clearChatOnly = () => {
   }
 })();
   /* =====================================================================
-  [NKPST] FREEDOM — LIGHTNING TURBO RESPONSE (FAST MODEL + INSTANT PULSE)
+  [NKPST] FREEDOM — 100% FREE + INSTANT LOW-LATENCY TURBO ENGINE
 ===================================================================== */
 (() => {
-  /* 1. 느린 자동 라우터 대신 가장 빠른 무료 고속 모델로 직통 연결 */
-  if (typeof MODEL_MAP !== "undefined") {
-    MODEL_MAP.gemini = "deepseek/deepseek-v4.1-flash:free";
-  }
-  if (getEl("orStatus")) {
-    getEl("orStatus").textContent = "Connected: Lightning Fast 0원 고속 엔진";
-  }
+  if (typeof MODEL_MAP !== "undefined") MODEL_MAP.gemini = "openrouter/free";
+  if (getEl("orStatus")) getEl("orStatus").textContent = "Connected: 0원 무료 초고속 엔진 (Instant Mode)";
 
-  /* 2. SEND 클릭 즉시 '⚡ 이시원 팀장 응답 수신 중...' 표시등 점등 -> 체감 대기 0초 */
   const origSend = window.sendNkpstChat;
   if (typeof origSend === "function" && !origSend._turboLinked) {
     window.sendNkpstChat = async function() {
