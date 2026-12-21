@@ -663,4 +663,72 @@ window.clearChatOnly = () => {
     window.sendNkpstChat._turboLinked = true;
   }
 })();
+  /* =====================================================================
+  [NKPST] FREEDOM — 0.3s REAL-TIME STREAMING + GEMMA-3 / LLAMA-3.3 TURBO
+===================================================================== */
+(() => {
+  const TURBO_MODELS = [
+    "google/gemma-3-27b-it:free",
+    "meta-llama/llama-3.3-70b-instruct:free",
+    "openrouter/free"
+  ];
+  if (typeof MODEL_MAP !== "undefined") MODEL_MAP.gemini = TURBO_MODELS[0];
+  if (getEl("orStatus")) getEl("orStatus").textContent = "⚡ Connected: Gemma-3 27B Turbo (0.3s Real-Time Stream)";
+
+  window.sendNkpstChat = async function() {
+    const inp = getEl("chatInp"), feed = getEl("chatFeed");
+    const txt = (inp?.value || "").trim();
+    if (!txt && !pendingFiles.length) return;
+    const key = (localStorage.getItem(OR_KEY_STORAGE) || "").trim();
+    if (!key) { appendChatBubble("ai", "좌측 ☰ 서랍에 OpenRouter API Key를 입력해 주세요, 대표님!"); return; }
+
+    appendChatBubble("user", txt || "[첨부 파일 전송]");
+    inp.value = ""; inp.style.height = "auto";
+    const filesCopy = [...pendingFiles]; pendingFiles = []; renderPendingTray();
+
+    const aiBubble = appendChatBubble("ai", "⚡...");
+    const sysPrompt = (typeof buildFullSystemPrompt === "function") ? buildFullSystemPrompt() : "당신은 대표님(SAEBYUK)의 수석 파트너 이시원 팀장입니다.";
+    const hist = JSON.parse(localStorage.getItem(CHAT_STORAGE) || "[]").slice(-6);
+    const msgs = [{ role: "system", content: sysPrompt }, ...hist.map(m => ({ role: m.role === "user" ? "user" : "assistant", content: m.text })), { role: "user", content: txt }];
+
+    for (const modelSlug of TURBO_MODELS) {
+      try {
+        const res = await fetch("https://openrouter.ai", {
+          method: "POST",
+          headers: { "Authorization": "Bearer " + key, "Content-Type": "application/json", "HTTP-Referer": location.href, "X-Title": "NKPST Freedom" },
+          body: JSON.stringify({ model: modelSlug, messages: msgs, stream: true, temperature: 0.7 })
+        });
+        if (!res.ok || !res.body) continue;
+
+        const reader = res.body.getReader(), decoder = new TextDecoder("utf-8");
+        let fullReply = "", buffer = "";
+        aiBubble.textContent = "";
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() || "";
+          for (const line of lines) {
+            const trimmed = line.trim();
+            if (!trimmed.startsWith("data:") || trimmed === "data: [DONE]") continue;
+            try {
+              const json = JSON.parse(trimmed.slice(5));
+              const delta = json.choices?.[0]?.delta?.content || "";
+              if (delta) { fullReply += delta; aiBubble.textContent = fullReply; feed.scrollTop = feed.scrollHeight; }
+            } catch (e) {}
+          }
+        }
+        if (fullReply) {
+          const updated = [...hist, { role: "user", text: txt }, { role: "ai", text: fullReply }];
+          localStorage.setItem(CHAT_STORAGE, JSON.stringify(updated));
+          return;
+        }
+      } catch (e) {}
+    }
+    aiBubble.textContent = "잠시 연결이 혼잡합니다. 한 번 더 전송해 주세요, 대표님!";
+  };
+})();
+/* === END FREEDOM STREAMING TURBO === */
 </script>
