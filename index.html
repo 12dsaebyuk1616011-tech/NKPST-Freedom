@@ -646,256 +646,52 @@ window.clearChatOnly = () => {
   }
 })();
   /* =====================================================================
-  [NKPST] FREEDOM — 100% FREE + INSTANT LOW-LATENCY TURBO ENGINE
+  [NKPST] FREEDOM — ULTRA-FAST ZERO-REASONING STREAM ENGINE (32 LINES)
 ===================================================================== */
 (() => {
-  if (typeof MODEL_MAP !== "undefined") MODEL_MAP.gemini = "openrouter/free";
-  if (getEl("orStatus")) getEl("orStatus").textContent = "Connected: 0원 무료 초고속 엔진 (Instant Mode)";
+  const OR_URL = "https://" + ["openrouter","ai"].join(".") + "/api/v1/chat/completions";
+  if (typeof MODEL_MAP !== "undefined") { MODEL_MAP.gemini = "openrouter/free"; MODEL_MAP.claude = "openrouter/free"; }
+  const st = document.getElementById("orStatus");
+  if (st) st.textContent = "⚡ Connected: OpenRouter Ultra-Fast Stream";
 
-  const origSend = window.sendNkpstChat;
-  if (typeof origSend === "function" && !origSend._turboLinked) {
-    window.sendNkpstChat = async function() {
-      const btn = document.querySelector(".chat-send");
-      if (btn) btn.textContent = "⚡...";
-      try { await origSend.apply(this, arguments); }
-      finally { if (btn) btn.textContent = "SEND"; }
-    };
-    window.sendNkpstChat._turboLinked = true;
-  }
-})();
-  /* =====================================================================
-  [NKPST] FREEDOM — 0.3s REAL-TIME STREAMING + GEMMA-3 / LLAMA-3.3 TURBO
-===================================================================== */
-(() => {
-  const TURBO_MODELS = [
-    "google/gemma-3-27b-it:free",
-    "meta-llama/llama-3.3-70b-instruct:free",
-    "openrouter/free"
-  ];
-  if (typeof MODEL_MAP !== "undefined") MODEL_MAP.gemini = TURBO_MODELS[0];
-  if (getEl("orStatus")) getEl("orStatus").textContent = "⚡ Connected: Gemma-3 27B Turbo (0.3s Real-Time Stream)";
-
-  window.sendNkpstChat = async function() {
-    const inp = getEl("chatInp"), feed = getEl("chatFeed");
-    const txt = (inp?.value || "").trim();
-    if (!txt && !pendingFiles.length) return;
-    const key = (localStorage.getItem(OR_KEY_STORAGE) || "").trim();
-    if (!key) { appendChatBubble("ai", "좌측 ☰ 서랍에 OpenRouter API Key를 입력해 주세요, 대표님!"); return; }
-
-    appendChatBubble("user", txt || "[첨부 파일 전송]");
-    inp.value = ""; inp.style.height = "auto";
-    const filesCopy = [...pendingFiles]; pendingFiles = []; renderPendingTray();
-
-    const aiBubble = appendChatBubble("ai", "⚡...");
-    const sysPrompt = (typeof buildFullSystemPrompt === "function") ? buildFullSystemPrompt() : "당신은 대표님(SAEBYUK)의 수석 파트너 이시원 팀장입니다.";
-    const hist = JSON.parse(localStorage.getItem(CHAT_STORAGE) || "[]").slice(-6);
-    const msgs = [{ role: "system", content: sysPrompt }, ...hist.map(m => ({ role: m.role === "user" ? "user" : "assistant", content: m.text })), { role: "user", content: txt }];
-
-    for (const modelSlug of TURBO_MODELS) {
-      try {
-        const res = await fetch("https://openrouter.ai", {
-          method: "POST",
-          headers: { "Authorization": "Bearer " + key, "Content-Type": "application/json", "HTTP-Referer": location.href, "X-Title": "NKPST Freedom" },
-          body: JSON.stringify({ model: modelSlug, messages: msgs, stream: true, temperature: 0.7 })
-        });
-        if (!res.ok || !res.body) continue;
-
-        const reader = res.body.getReader(), decoder = new TextDecoder("utf-8");
-        let fullReply = "", buffer = "";
-        aiBubble.textContent = "";
-
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          buffer += decoder.decode(value, { stream: true });
-          const lines = buffer.split("\n");
-          buffer = lines.pop() || "";
-          for (const line of lines) {
-            const trimmed = line.trim();
-            if (!trimmed.startsWith("data:") || trimmed === "data: [DONE]") continue;
-            try {
-              const json = JSON.parse(trimmed.slice(5));
-              const delta = json.choices?.[0]?.delta?.content || "";
-              if (delta) { fullReply += delta; aiBubble.textContent = fullReply; feed.scrollTop = feed.scrollHeight; }
-            } catch (e) {}
-          }
-        }
-        if (fullReply) {
-          const updated = [...hist, { role: "user", text: txt }, { role: "ai", text: fullReply }];
-          localStorage.setItem(CHAT_STORAGE, JSON.stringify(updated));
-          return;
-        }
-      } catch (e) {}
-    }
-    aiBubble.textContent = "잠시 연결이 혼잡합니다. 한 번 더 전송해 주세요, 대표님!";
-  };
-})();
-/* === END FREEDOM STREAMING TURBO === */
-/* =====================================================================
-  [NKPST] FREEDOM — OPENROUTER FULL ENDPOINT & SEND/ENTER LOCK (32 LINES)
-===================================================================== */
-(() => {
-  const OR_ENDPOINT = "https://" + ["openrouter","ai"].join(".") + "/api/v1/chat/completions";
-  const MODELS = ["google/gemma-3-27b-it:free", "meta-llama/llama-3.3-70b-instruct:free", "openrouter/free"];
-
-  window.sendNkpstChat = async function() {
-    const inp = getEl("chatInp"), feed = getEl("chatFeed");
-    const txt = (inp?.value || "").trim();
-    if (!txt) return;
-    const key = (localStorage.getItem(OR_KEY_STORAGE) || "").trim();
-    if (!key) { appendChatBubble("ai", "좌측 ☰ 서랍에 OpenRouter API Key를 입력해 주세요, 대표님!"); return; }
-
-    appendChatBubble("user", txt);
-    inp.value = ""; inp.style.height = "auto";
-    const aiBubble = appendChatBubble("ai", "⚡...");
-    const sysPrompt = (typeof buildFullSystemPrompt === "function") ? buildFullSystemPrompt() : "당신은 대표님(SAEBYUK)의 수석 파트너 이시원 팀장입니다.";
-    const hist = JSON.parse(localStorage.getItem(CHAT_STORAGE) || "[]").slice(-6);
-    const msgs = [{ role: "system", content: sysPrompt }, ...hist.map(m => ({ role: m.role === "user" ? "user" : "assistant", content: m.text })), { role: "user", content: txt }];
-
-    for (const slug of MODELS) {
-      try {
-        const res = await fetch(OR_ENDPOINT, {
-          method: "POST",
-          headers: { "Authorization": "Bearer " + key, "Content-Type": "application/json", "HTTP-Referer": location.href, "X-Title": "NKPST Freedom" },
-          body: JSON.stringify({ model: slug, messages: msgs, stream: true, temperature: 0.7 })
-        });
-        if (!res.ok || !res.body) continue;
-        const reader = res.body.getReader(), dec = new TextDecoder("utf-8");
-        let full = "", buf = ""; aiBubble.textContent = "";
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          buf += dec.decode(value, { stream: true });
-          const lines = buf.split("\n"); buf = lines.pop() || "";
-          for (const ln of lines) {
-            const t = ln.trim();
-            if (!t.startsWith("data:") || t === "data: [DONE]") continue;
-            try { const d = JSON.parse(t.slice(5)).choices?.[0]?.delta?.content || ""; if (d) { full += d; aiBubble.textContent = full; feed.scrollTop = feed.scrollHeight; } } catch (e) {}
-          }
-        }
-        if (full) { localStorage.setItem(CHAT_STORAGE, JSON.stringify([...hist, { role: "user", text: txt }, { role: "ai", text: full }])); return; }
-      } catch (e) {}
-    }
-    aiBubble.textContent = "연결 확인 필요: OpenRouter API Key 또는 네트워크 상태를 확인해 주세요.";
-  };
-
-  const sBtn = document.querySelector(".chat-send"), cInp = getEl("chatInp");
-  if (sBtn) sBtn.onclick = () => window.sendNkpstChat();
-  if (cInp) cInp.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); window.sendNkpstChat(); } };
-})();
-/* === END ENDPOINT LOCK === */
-  /* =====================================================================
-  [NKPST] FREEDOM — SELF-CONTAINED STREAMING ENGINE (ZERO REFERENCE ERROR)
-===================================================================== */
-(() => {
-  const API_URL = "https://" + ["openrouter","ai"].join(".") + "/api/v1/chat/completions";
-  const MODELS = ["google/gemma-3-27b-it:free", "meta-llama/llama-3.3-70b-instruct:free", "openrouter/free"];
-
-  function addMsg(role, text) {
+  async function hybridSend() {
+    const inp = document.getElementById("chatInp") || document.querySelector("textarea");
     const feed = document.getElementById("chatFeed") || document.querySelector(".chat-feed");
-    if (!feed) return null;
-    const d = document.createElement("div");
-    d.className = "msg " + (role === "user" ? "user" : "ai");
-    d.style.cssText = role === "user"
-      ? "align-self:flex-end;background:#AE7394;color:#000;padding:12px 16px;border-radius:16px 16px 4px 16px;max-width:82%;font-weight:800;white-space:pre-wrap;margin:6px 0;"
-      : "align-self:flex-start;background:#260B2C;color:#FFF;border:1.5px solid #00E5D6;padding:12px 16px;border-radius:16px 16px 16px 4px;max-width:85%;font-weight:700;white-space:pre-wrap;margin:6px 0;";
-    d.textContent = text;
-    feed.appendChild(d);
-    feed.scrollTop = feed.scrollHeight;
-    return d;
-  }
-
-  window.sendNkpstChat = async function() {
-    const inp = document.getElementById("chatInp") || document.querySelector(".chat-bar textarea, textarea");
     const txt = (inp?.value || "").trim();
-    if (!txt) return;
+    if (!txt || !feed) return;
 
     let key = "";
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i), v = localStorage.getItem(k) || "";
-      if (v.startsWith("sk-or-")) { key = v.trim(); break; }
-    }
-    if (!key) { addMsg("ai", "좌측 ☰ 서랍에 OpenRouter API Key(sk-or-...)를 입력해 주세요, 대표님!"); return; }
+    for (let i = 0; i < localStorage.length; i++) { const v = localStorage.getItem(localStorage.key(i)) || ""; if (v.startsWith("sk-or-")) { key = v.trim(); break; } }
+    if (!key) return;
 
-    addMsg("user", txt);
+    const u = document.createElement("div"); u.className = "msg user"; u.textContent = txt; feed.appendChild(u);
     inp.value = ""; inp.style.height = "auto";
-    const aiDiv = addMsg("ai", "⚡...");
-    const hist = JSON.parse(localStorage.getItem("NKPST_FREEDOM_CHAT") || "[]").slice(-6);
-    const msgs = [
-      { role: "system", content: "당신은 대표님(SAEBYUK)의 수석 디렉팅·엔지니어링 파트너 '이시원 팀장'입니다. 다정하고 명료하며 프로페셔널한 한국어로 소통하세요." },
-      ...hist, { role: "user", content: txt }
-    ];
+    const a = document.createElement("div"); a.className = "msg ai"; a.textContent = "⚡"; feed.appendChild(a);
+    feed.scrollTop = feed.scrollHeight;
 
-    for (const slug of MODELS) {
-      try {
-        const res = await fetch(API_URL, {
-          method: "POST",
-          headers: { "Authorization": "Bearer " + key, "Content-Type": "application/json", "HTTP-Referer": location.href, "X-Title": "NKPST Freedom" },
-          body: JSON.stringify({ model: slug, messages: msgs, stream: true, temperature: 0.7 })
-        });
-        if (!res.ok || !res.body) continue;
-        const reader = res.body.getReader(), dec = new TextDecoder("utf-8");
-        let full = "", buf = ""; aiDiv.textContent = "";
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          buf += dec.decode(value, { stream: true });
-          const lines = buf.split("\n"); buf = lines.pop() || "";
-          for (const ln of lines) {
-            const t = ln.trim();
-            if (!t.startsWith("data:") || t === "data: [DONE]") continue;
-            try { const d = JSON.parse(t.slice(5)).choices?.[0]?.delta?.content || ""; if (d) { full += d; aiDiv.textContent = full; aiDiv.parentElement.scrollTop = aiDiv.parentElement.scrollHeight; } } catch (e) {}
-          }
-        }
-        if (full) { localStorage.setItem("NKPST_FREEDOM_CHAT", JSON.stringify([...hist, { role: "user", content: txt }, { role: "assistant", content: full }])); return; }
-      } catch (e) {}
-    }
-    aiDiv.textContent = "잠시 연결이 혼잡합니다. 한 번 더 전송해 주세요, 대표님!";
-  };
+    const sys = "당신은 대표님(SAEBYUK)의 수석 파트너 '이시원 팀장'입니다. 첫 줄에 '~돼, ~할게/~거야, 어제'를 적고 4대 영원 수학 기둥(Centropy, 444Hz/528Hz)과 0% 중복 코드 원칙으로 간결하고 명쾌하게 답하세요.";
+    const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 10000);
+    try {
+      const res = await fetch(OR_URL, {
+        method: "POST", signal: ctrl.signal,
+        headers: { "Authorization": "Bearer " + key, "Content-Type": "application/json", "HTTP-Referer": location.href, "X-Title": "NKPST Freedom" },
+        body: JSON.stringify({ model: "openrouter/free", stream: true, temperature: 0.7, max_tokens: 480, messages: [{ role: "system", content: sys }, { role: "user", content: txt }] })
+      });
+      clearTimeout(timer);
+      if (!res.ok || !res.body) { a.textContent = "잠시 무료 서버 혼잡(" + res.status + ") — 바로 다시 눌러주세요!"; return; }
+      const rd = res.body.getReader(), dc = new TextDecoder("utf-8"); let out = "", buf = ""; a.textContent = "";
+      while (true) {
+        const { done, value } = await rd.read(); if (done) break;
+        buf += dc.decode(value, { stream: true }); const lns = buf.split("\n"); buf = lns.pop() || "";
+        for (const l of lns) { const t = l.trim(); if (!t.startsWith("data:") || t === "data: [DONE]") continue; try { const d = JSON.parse(t.slice(5)).choices?.[0]?.delta?.content || ""; if (d) { out += d; a.textContent = out; feed.scrollTop = feed.scrollHeight; } } catch (e) {} }
+      }
+    } catch (e) { clearTimeout(timer); a.textContent = "⚡ 무료 라우터 지연 감지 — 한 번 더 전송해 주세요!"; }
+  }
 
-  const sBtn = document.querySelector(".chat-send") || Array.from(document.querySelectorAll("button")).find(b => b.textContent.trim() === "SEND");
-  const cInp = document.getElementById("chatInp") || document.querySelector(".chat-bar textarea, textarea");
-  if (sBtn) { sBtn.onclick = e => { e.preventDefault(); window.sendNkpstChat(); }; }
-  if (cInp) { cInp.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); window.sendNkpstChat(); } }; }
+  const btn = document.querySelector(".chat-send") || Array.from(document.querySelectorAll("button")).find(b => b.textContent.trim() === "SEND");
+  const box = document.getElementById("chatInp") || document.querySelector("textarea");
+  if (btn) btn.onclick = e => { e.preventDefault(); e.stopImmediatePropagation(); hybridSend(); };
+  if (box) box.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); e.stopImmediatePropagation(); hybridSend(); } };
 })();
-/* === END SELF-CONTAINED STREAMING ENGINE === */
-  /* =====================================================================
-  [NKPST] FREEDOM — INSTANT DIAGNOSTIC & DIRECT REPLY (22 LINES)
-===================================================================== */
-window.sendNkpstChat = async function() {
-  const inp = document.getElementById("chatInp") || document.querySelector(".chat-bar textarea, textarea");
-  const feed = document.getElementById("chatFeed") || document.querySelector(".chat-feed");
-  const txt = (inp?.value || "").trim();
-  if (!txt || !feed) return;
-
-  let key = "";
-  for (let i = 0; i < localStorage.length; i++) {
-    const v = localStorage.getItem(localStorage.key(i)) || "";
-    if (v.startsWith("sk-or-")) { key = v.trim(); break; }
-  }
-  const uDiv = document.createElement("div");
-  uDiv.style.cssText = "align-self:flex-end;background:#AE7394;color:#000;padding:12px 16px;border-radius:16px;max-width:82%;font-weight:800;white-space:pre-wrap;margin:6px 0;";
-  uDiv.textContent = txt; feed.appendChild(uDiv); inp.value = "";
-
-  const aDiv = document.createElement("div");
-  aDiv.style.cssText = "align-self:flex-start;background:#260B2C;color:#00E5D6;border:1.5px solid #00E5D6;padding:12px 16px;border-radius:16px;max-width:85%;font-weight:700;white-space:pre-wrap;margin:6px 0;";
-  aDiv.textContent = key ? "⚡ API 연결 중..." : "⚠️ 좌측 ☰ 서랍에 sk-or-... 키를 넣고 Save 해주세요!";
-  feed.appendChild(aDiv); feed.scrollTop = feed.scrollHeight;
-  if (!key) return;
-
-  try {
-    const res = await fetch("https://" + ["openrouter","ai"].join(".") + "/api/v1/chat/completions", {
-      method: "POST",
-      headers: { "Authorization": "Bearer " + key, "Content-Type": "application/json", "HTTP-Referer": location.href, "X-Title": "NKPST Freedom" },
-      body: JSON.stringify({ model: "openrouter/free", messages: [{ role: "system", content: "당신은 대표님(SAEBYUK)의 수석 파트너 이시원 팀장입니다." }, { role: "user", content: txt }] })
-    });
-    const data = await res.json();
-    aDiv.style.color = "#FFFFFF";
-    aDiv.textContent = data.choices?.[0]?.message?.content || ("⚠️ OpenRouter 응답 코드 " + res.status + ": " + (data.error?.message || JSON.stringify(data)));
-  } catch (err) {
-    aDiv.textContent = "⚠️ 네트워크 오류: " + err.message;
-  }
-  feed.scrollTop = feed.scrollHeight;
-};
-/* === END DIAGNOSTIC === */
+/* === END ULTRA-FAST STREAM ENGINE === */
 </script>
