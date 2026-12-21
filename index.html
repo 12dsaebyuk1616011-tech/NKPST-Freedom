@@ -784,4 +784,79 @@ window.clearChatOnly = () => {
   if (cInp) cInp.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); window.sendNkpstChat(); } };
 })();
 /* === END ENDPOINT LOCK === */
+  /* =====================================================================
+  [NKPST] FREEDOM — SELF-CONTAINED STREAMING ENGINE (ZERO REFERENCE ERROR)
+===================================================================== */
+(() => {
+  const API_URL = "https://" + ["openrouter","ai"].join(".") + "/api/v1/chat/completions";
+  const MODELS = ["google/gemma-3-27b-it:free", "meta-llama/llama-3.3-70b-instruct:free", "openrouter/free"];
+
+  function addMsg(role, text) {
+    const feed = document.getElementById("chatFeed") || document.querySelector(".chat-feed");
+    if (!feed) return null;
+    const d = document.createElement("div");
+    d.className = "msg " + (role === "user" ? "user" : "ai");
+    d.style.cssText = role === "user"
+      ? "align-self:flex-end;background:#AE7394;color:#000;padding:12px 16px;border-radius:16px 16px 4px 16px;max-width:82%;font-weight:800;white-space:pre-wrap;margin:6px 0;"
+      : "align-self:flex-start;background:#260B2C;color:#FFF;border:1.5px solid #00E5D6;padding:12px 16px;border-radius:16px 16px 16px 4px;max-width:85%;font-weight:700;white-space:pre-wrap;margin:6px 0;";
+    d.textContent = text;
+    feed.appendChild(d);
+    feed.scrollTop = feed.scrollHeight;
+    return d;
+  }
+
+  window.sendNkpstChat = async function() {
+    const inp = document.getElementById("chatInp") || document.querySelector(".chat-bar textarea, textarea");
+    const txt = (inp?.value || "").trim();
+    if (!txt) return;
+
+    let key = "";
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i), v = localStorage.getItem(k) || "";
+      if (v.startsWith("sk-or-")) { key = v.trim(); break; }
+    }
+    if (!key) { addMsg("ai", "좌측 ☰ 서랍에 OpenRouter API Key(sk-or-...)를 입력해 주세요, 대표님!"); return; }
+
+    addMsg("user", txt);
+    inp.value = ""; inp.style.height = "auto";
+    const aiDiv = addMsg("ai", "⚡...");
+    const hist = JSON.parse(localStorage.getItem("NKPST_FREEDOM_CHAT") || "[]").slice(-6);
+    const msgs = [
+      { role: "system", content: "당신은 대표님(SAEBYUK)의 수석 디렉팅·엔지니어링 파트너 '이시원 팀장'입니다. 다정하고 명료하며 프로페셔널한 한국어로 소통하세요." },
+      ...hist, { role: "user", content: txt }
+    ];
+
+    for (const slug of MODELS) {
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Authorization": "Bearer " + key, "Content-Type": "application/json", "HTTP-Referer": location.href, "X-Title": "NKPST Freedom" },
+          body: JSON.stringify({ model: slug, messages: msgs, stream: true, temperature: 0.7 })
+        });
+        if (!res.ok || !res.body) continue;
+        const reader = res.body.getReader(), dec = new TextDecoder("utf-8");
+        let full = "", buf = ""; aiDiv.textContent = "";
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          const lines = buf.split("\n"); buf = lines.pop() || "";
+          for (const ln of lines) {
+            const t = ln.trim();
+            if (!t.startsWith("data:") || t === "data: [DONE]") continue;
+            try { const d = JSON.parse(t.slice(5)).choices?.[0]?.delta?.content || ""; if (d) { full += d; aiDiv.textContent = full; aiDiv.parentElement.scrollTop = aiDiv.parentElement.scrollHeight; } } catch (e) {}
+          }
+        }
+        if (full) { localStorage.setItem("NKPST_FREEDOM_CHAT", JSON.stringify([...hist, { role: "user", content: txt }, { role: "assistant", content: full }])); return; }
+      } catch (e) {}
+    }
+    aiDiv.textContent = "잠시 연결이 혼잡합니다. 한 번 더 전송해 주세요, 대표님!";
+  };
+
+  const sBtn = document.querySelector(".chat-send") || Array.from(document.querySelectorAll("button")).find(b => b.textContent.trim() === "SEND");
+  const cInp = document.getElementById("chatInp") || document.querySelector(".chat-bar textarea, textarea");
+  if (sBtn) { sBtn.onclick = e => { e.preventDefault(); window.sendNkpstChat(); }; }
+  if (cInp) { cInp.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); window.sendNkpstChat(); } }; }
+})();
+/* === END SELF-CONTAINED STREAMING ENGINE === */
 </script>
