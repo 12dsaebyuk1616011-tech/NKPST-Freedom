@@ -646,14 +646,10 @@ window.clearChatOnly = () => {
   }
 })();
   /* =====================================================================
-  [NKPST] FREEDOM — ULTRA-FAST ZERO-REASONING STREAM ENGINE (32 LINES)
+  [NKPST] FREEDOM — SINGLE-SHOT 1-SECOND REAL-TIME STREAM (30 LINES)
 ===================================================================== */
 (() => {
   const OR_URL = "https://" + ["openrouter","ai"].join(".") + "/api/v1/chat/completions";
-  if (typeof MODEL_MAP !== "undefined") { MODEL_MAP.gemini = "openrouter/free"; MODEL_MAP.claude = "openrouter/free"; }
-  const st = document.getElementById("orStatus");
-  if (st) st.textContent = "⚡ Connected: OpenRouter Ultra-Fast Stream";
-
   async function hybridSend() {
     const inp = document.getElementById("chatInp") || document.querySelector("textarea");
     const feed = document.getElementById("chatFeed") || document.querySelector(".chat-feed");
@@ -669,15 +665,13 @@ window.clearChatOnly = () => {
     const a = document.createElement("div"); a.className = "msg ai"; a.textContent = "⚡"; feed.appendChild(a);
     feed.scrollTop = feed.scrollHeight;
 
-    const sys = "당신은 대표님(SAEBYUK)의 수석 파트너 '이시원 팀장'입니다. 첫 줄에 '~돼, ~할게/~거야, 어제'를 적고 4대 영원 수학 기둥(Centropy, 444Hz/528Hz)과 0% 중복 코드 원칙으로 간결하고 명쾌하게 답하세요.";
-    const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 10000);
+    const sys = "당신은 대표님(SAEBYUK)의 수석 파트너 '이시원 팀장'입니다. 첫 줄에 '~돼, ~할게/~거야, 어제'를 적고 간결하고 명쾌하게 답하세요.";
     try {
       const res = await fetch(OR_URL, {
-        method: "POST", signal: ctrl.signal,
+        method: "POST",
         headers: { "Authorization": "Bearer " + key, "Content-Type": "application/json", "HTTP-Referer": location.href, "X-Title": "NKPST Freedom" },
-        body: JSON.stringify({ model: "openrouter/free", stream: true, temperature: 0.7, max_tokens: 480, messages: [{ role: "system", content: sys }, { role: "user", content: txt }] })
+        body: JSON.stringify({ model: "openrouter/free", stream: true, temperature: 0.7, max_tokens: 450, messages: [{ role: "system", content: sys }, { role: "user", content: txt }] })
       });
-      clearTimeout(timer);
       if (!res.ok || !res.body) { a.textContent = "잠시 무료 서버 혼잡(" + res.status + ") — 바로 다시 눌러주세요!"; return; }
       const rd = res.body.getReader(), dc = new TextDecoder("utf-8"); let out = "", buf = ""; a.textContent = "";
       while (true) {
@@ -685,7 +679,7 @@ window.clearChatOnly = () => {
         buf += dc.decode(value, { stream: true }); const lns = buf.split("\n"); buf = lns.pop() || "";
         for (const l of lns) { const t = l.trim(); if (!t.startsWith("data:") || t === "data: [DONE]") continue; try { const d = JSON.parse(t.slice(5)).choices?.[0]?.delta?.content || ""; if (d) { out += d; a.textContent = out; feed.scrollTop = feed.scrollHeight; } } catch (e) {} }
       }
-    } catch (e) { clearTimeout(timer); a.textContent = "⚡ 무료 라우터 지연 감지 — 한 번 더 전송해 주세요!"; }
+    } catch (e) { a.textContent = "⚡ 연결 확인 필요 — 한 번 더 전송해 주세요!"; }
   }
 
   const btn = document.querySelector(".chat-send") || Array.from(document.querySelectorAll("button")).find(b => b.textContent.trim() === "SEND");
@@ -693,5 +687,5 @@ window.clearChatOnly = () => {
   if (btn) btn.onclick = e => { e.preventDefault(); e.stopImmediatePropagation(); hybridSend(); };
   if (box) box.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); e.stopImmediatePropagation(); hybridSend(); } };
 })();
-/* === END ULTRA-FAST STREAM ENGINE === */
+/* === END SINGLE-SHOT REAL-TIME STREAM === */
 </script>
