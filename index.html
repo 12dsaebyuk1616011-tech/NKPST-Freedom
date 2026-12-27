@@ -2,7 +2,7 @@
   /* =====================================================================
   [NKPST] FREEDOM — QUANTUM & CREATIVE SOVEREIGN SPACE (CLEAN CSS)
   LG TV 시신경·목디스크 친화 풀스크린 스튜디오 | ⓒ & ⓟ 2026-Present SAEBYUK
-===================================================================== */
+===================================================================== */  
 :root{--bg:#000000;--pink:#AE7394;--em:#00E5D6;--mag:#CB00FA;--box:#260B2C;--bd:rgba(0,229,214,0.85)}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:#FFF;font-family:"Segoe UI","Malgun Gothic",Arial,sans-serif;font-size:18px;font-weight:700;overflow:hidden}
@@ -39,7 +39,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:#FFF;font-family:"Sego
 
 /* 대화 피드 & 투명 우주 AI 영역 (소수점 커닝 181.99px / 50.31px 보존) */
 #nkpstChatFeed{flex:1;overflow-y:auto;padding:18px 2% 16px 8%;display:flex;flex-direction:column;gap:14px;scrollbar-width:thin;scrollbar-color:#00E5D6 #15051a}
-#nkpstChatFeed::-webkit-scrollbar,.drawer::-webkit-scrollbar,#wisdomInput::-webkit-scrollbar{width:12px}
+#wisdomInput{overflow-y:scroll !important;scrollbar-width:thin;scrollbar-color:#00E5D6 #15051a}
+#nkpstChatFeed::-webkit-scrollbar,.drawer::-webkit-scrollbar,#wisdomInput::-webkit-scrollbar{width:14px}
 #nkpstChatFeed::-webkit-scrollbar-track,.drawer::-webkit-scrollbar-track,#wisdomInput::-webkit-scrollbar-track{background:#15051a;border-left:1.5px solid #00E5D6}
 #nkpstChatFeed::-webkit-scrollbar-thumb,.drawer::-webkit-scrollbar-thumb,#wisdomInput::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#29f5e7,#00b8ac);border-radius:8px;border:2px solid #15051a}
 .msg-user{position:relative;align-self:flex-end;width:74%;max-width:74%;margin-right:181.99px;padding:12px 38px 12px 16px;border-radius:12px;background:var(--pink);color:#000;border:2px solid #FFF;font-size:16pt;line-height:1.48;font-weight:700;white-space:pre-wrap;word-break:break-word}
@@ -65,7 +66,7 @@ input[type="text"],input[type="password"],textarea.m-ta{width:100%;background:va
   [NKPST] FREEDOM — QUANTUM & CREATIVE SOVEREIGN SPACE (CLEAN HTML)
   LG TV 시신경·목디스크 친화 풀스크린 스튜디오 | ⓒ & ⓟ 2026-Present SAEBYUK
 ===================================================================== -->
-<div id="freedomApp">
+<div id="freedomApp">  
   <header class="chat-hd">
     <button class="ham-btn" onclick="toggleDrawer(true)" title="Settings & API Keys">☰</button>
     <div class="title-stack">
@@ -100,7 +101,7 @@ input[type="text"],input[type="password"],textarea.m-ta{width:100%;background:va
 <aside id="freedomDrawer" class="drawer">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
     <span style="font-size:21px;font-weight:900;color:var(--em);font-family:'Orbitron',sans-serif">Freedom Keys</span>
-    <button class="btn" onclick="toggleDrawer(false)">✕</button>
+    <button class="btn" onclick="toggleDrawer(false)">✕</button>  
   </div>
 
   <label style="display:block;margin-bottom:6px;color:var(--em)">OpenRouter API Key (Gemini / Claude)</label>
@@ -133,10 +134,11 @@ input[type="text"],input[type="password"],textarea.m-ta{width:100%;background:va
     <div style="font-size:14.5px;margin-bottom:10px">Google 창에서 나눈 세계사 · 미술사 · 사주 · 영원 수학 통찰 파일을 끌어다 놓으시거나 아래에 붙여넣으시면 이시원 팀장의 영혼 DNA에 영구 합류(Emergence)됩니다.</div>
     <div id="wisdomDropZone" onclick="document.getElementById('wisdomFilePicker').click()" ondragover="event.preventDefault();this.style.borderColor='#CB00FA'" ondragleave="this.style.borderColor='#00E5D6'" ondrop="event.preventDefault();this.style.borderColor='#00E5D6';loadWisDropFile(event.dataTransfer.files[0])" style="border:3px dashed #00E5D6;background:#260B2C;border-radius:16px;min-height:220px;padding:24px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;color:#FFF;margin-bottom:14px;box-shadow:0 0 22px rgba(0,229,214,0.4)">
       <div style="font-family:'Orbitron',sans-serif;font-size:18px;font-weight:900;color:#00E5D6;margin-bottom:8px">DRAG &amp; DROP WISDOM FILE (.TXT / .JSON / .MD)</div>
-      <div style="font-size:15px;color:#f29eff">(또는 이 큼직한 박스를 클릭해서 파일을 선택하면 아래 보라색 박스에 자동 입력됩니다)</div>
+      <div style="font-size:15.5px;font-weight:800;color:#00E5D6;text-shadow:0 0 10px rgba(0,229,214,0.55)">올리신 파일 내용 그대로 아래 보라색 박스에 자동 입력됩니다.</div>
+
       <input type="file" id="wisdomFilePicker" accept=".txt,.json,.md" style="display:none" onchange="loadWisDropFile(this.files[0])"/>
     </div>
-    <textarea id="wisdomInput" class="m-ta" style="height:280px;margin-bottom:16px" placeholder="새로운 지혜 패치 내용을 직접 붙여넣으셔도 됩니다..."></textarea>
+        <textarea id="wisdomInput" class="m-ta" style="height:616px;margin-bottom:16px" placeholder="새로운 지혜 패치 내용을 직접 붙여넣으셔도 됩니다..."></textarea>
     <button class="btn" style="width:100%;padding:14px;font-size:22px;font-weight:900 !important;font-family:'Orbitron',sans-serif;letter-spacing:1px" onclick="saveWisdomPatch()">Merge Into Soul DNA</button>
   </div>
 </div>
@@ -162,7 +164,7 @@ input[type="text"],input[type="password"],textarea.m-ta{width:100%;background:va
 <!-- === END FREEDOM HTML (100% COMPLETE) === -->
 
 <script>
-  /* =====================================================================
+ /* =====================================================================
   [NKPST] FREEDOM — SOVEREIGN 15D STUDIO JS (CLEAN PART 1/2)
   1) 불사조 폰트 로더 (Orbitron · Montserrat)
   2) 카타르시스 발광(.catharsis-glow) + 528Hz->963Hz 크리스탈 완료 차임 엔진
@@ -520,5 +522,5 @@ window.addEventListener("dragover", e => e.preventDefault(), false);
 window.addEventListener("drop", e => e.preventDefault(), false);
 
 renderChatFeed();
-/* === END FREEDOM JS PART 2/2 (100% COMPLETE) === */
+/* === END FREEDOM JS PART 2/2 (100% COMPLETE) === */ 
 </script>
