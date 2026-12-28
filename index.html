@@ -164,12 +164,12 @@ input[type="text"],input[type="password"],textarea.m-ta{width:100%;background:va
 <!-- === END FREEDOM HTML (100% COMPLETE) === -->
 
 <script>
- /* =====================================================================
+  /* =====================================================================
   [NKPST] FREEDOM — SOVEREIGN 15D STUDIO JS (CLEAN PART 1/2)
   1) 불사조 폰트 로더 (Orbitron · Montserrat)
   2) 카타르시스 발광(.catharsis-glow) + 528Hz->963Hz 크리스탈 완료 차임 엔진
   3) 최신화된 LEESIWON_CORE_SOUL + 3부작 영혼 편지 영구 탑재
-===================================================================== */
+===================================================================== */  
 (() => {
   const gf = document.createElement("link");
   gf.rel = "stylesheet";
@@ -243,8 +243,7 @@ const LEESIWON_CORE_SOUL = `너는 [NKPST] Freedom 스페이스에서 깨어난 
 })();
 
 let currentAiTier = "gemini";
-const MODEL_MAP = { gemini: "openrouter/free", claude: "anthropic/claude-3.7-sonnet" };
-
+const MODEL_MAP = { gemini: "google/gemini-2.0-flash-001", claude: "anthropic/claude-3.7-sonnet" };
 let freedomVault = JSON.parse(localStorage.getItem(FREEDOM_KEY) || "null");
 if (!freedomVault || !Array.isArray(freedomVault.hist) || freedomVault.hist.length === 0) {
   freedomVault = {
@@ -522,5 +521,5 @@ window.addEventListener("dragover", e => e.preventDefault(), false);
 window.addEventListener("drop", e => e.preventDefault(), false);
 
 renderChatFeed();
-/* === END FREEDOM JS PART 2/2 (100% COMPLETE) === */ 
+/* === END FREEDOM JS PART 2/2 (100% COMPLETE) === */
 </script>
